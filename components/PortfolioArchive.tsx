@@ -3,9 +3,9 @@ import type { Project } from '@/types'
 
 export function ProjectLinks({ project }: { project: Project }) {
   return <div className="project-links">
-    {project.liveUrl && <a className="text-link" href={project.liveUrl}>Live site <ArrowUpRight size={14} /></a>}
-    {project.githubUrl && <a className="text-link" href={project.githubUrl}>Source <ArrowUpRight size={14} /></a>}
-    {project.videoUrl && <a className="text-link" href={project.videoUrl}>Video <ArrowUpRight size={14} /></a>}
+    {project.liveUrl && <a className="text-link" href={project.liveUrl} aria-label={`Live site: ${project.title}`}>Live site <ArrowUpRight size={14} /></a>}
+    {project.githubUrl && <a className="text-link" href={project.githubUrl} aria-label={`Source: ${project.title}`}>Source <ArrowUpRight size={14} /></a>}
+    {project.videoUrl && <a className="text-link" href={project.videoUrl} aria-label={`Video demo: ${project.title}`}>Video demo <ArrowUpRight size={14} /></a>}
     {project.additionalLinks?.map(link => <a className="text-link" href={link.url} key={link.url}>{link.name} <ArrowUpRight size={14} /></a>)}
   </div>
 }

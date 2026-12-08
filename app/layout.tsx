@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import './portfolio.css'
+import './studio.css'
 
 export const metadata: Metadata = {
   title: 'Sadman Sakib | Software Developer',
@@ -10,13 +10,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://sadman.me',
     title: 'Sadman Sakib - Software Developer',
     description: 'Software Developer specializing in modern web technologies and scalable applications.',
     siteName: 'Sadman Sakib Portfolio',
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Sadman Sakib - Software Developer',
     description: 'Software Developer specializing in modern web technologies and scalable applications.',
   },
