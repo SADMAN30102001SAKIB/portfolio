@@ -61,7 +61,9 @@ export default function PortraitPixels() {
       const pixel = raw < 1.5 ? 1 : raw   // near full size: just show the real image
       const cover = pixel > 1 ? Math.min(1, (pixel - 1) / 2) : 0
       canvas.style.opacity = String(cover)
-      source.style.opacity = String(1 - cover)
+      // never half-fade both layers (the background would show through you): the photo stays fully
+      // opaque underneath once the pixel layer starts fading, and only the pixel layer fades
+      source.style.opacity = cover >= 1 ? '0' : '1'
       if (pixel > 1) {
         // the canvas sits exactly over the cut-out, so draw the whole image at a lower resolution
         const width = Math.max(1, Math.round(source.clientWidth / pixel))
