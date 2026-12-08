@@ -54,7 +54,7 @@ export default function HomePage() {
               <div className="profile-bar"><span className="window-dots">■ □ ■</span><b>PROFILE.SS</b><span>01 / 01</span></div>
               <div className="profile-image">
                 <span className="profile-tag">FIG. 01<br />THE DEVELOPER</span>
-                <Image className="profile-cutout" src="/sadman-cutout.webp" width={708} height={588} fetchPriority="high" loading="eager" alt="Sadman Sakib" />
+                <Image className="profile-cutout" src="/sadman-cutout.webp" width={912} height={782} fetchPriority="high" loading="eager" alt="Sadman Sakib" />
                 <span className="profile-cross" aria-hidden="true">+</span>
                 <PortraitPixels />
               </div>
