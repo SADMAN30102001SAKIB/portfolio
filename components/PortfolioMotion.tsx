@@ -302,8 +302,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
       deck.style.setProperty('--base', String(1 - smooth(clamp((scatter - .035) / .45))))
       deck.style.setProperty('--plate-drop', `${scatter * -65}px`)
       const soften = smooth(clamp((scatter - .12) / .55))
-      deck.style.setProperty('--soft', `${(soften * 3.6).toFixed(2)}px`)
-      deck.style.setProperty('--ghost', (1 - soften * .5).toFixed(3))
+      deck.style.setProperty('--ghost', (1 - soften * .55).toFixed(3))
       deck.style.setProperty('--stage', width > 0 ? '1' : '0')
 
       if (scatter > 0 || !lastCapsAtRest) {
