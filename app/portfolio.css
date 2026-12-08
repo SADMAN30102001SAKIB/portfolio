@@ -13,6 +13,8 @@
   --night: #171b16;
   --green: #c3fa4d;
   --muted: #5c5b4b;
+  --scroll-thumb: #627745;
+  --scroll-track: #eee6cf;
   --header: 62px;
   --display: Pixelify, 'Courier New', monospace;
   --mono: 'Consolas', 'Liberation Mono', monospace;
@@ -21,7 +23,17 @@
   font-family: system-ui, sans-serif;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header) + 16px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
+
+:root[data-scroll-theme='dark'] { --scroll-thumb: #a9d851; --scroll-track: #20261b; }
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--scroll-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 2px solid var(--scroll-track); border-radius: 8px; }
+}
+@media (forced-colors: active) { :root { scrollbar-color: auto; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
@@ -168,12 +180,13 @@ html:has(dialog[open]) { overflow: hidden; }
 .skill-caption { bottom: 12px; right: 12px; color: var(--green); }
 .skills-deck { width: min(100%,450px,68vh); margin-inline: auto; }
 .build-deck { position: fixed; z-index: 6; top: 0; left: 0; width: var(--deck-width,0); aspect-ratio: 1.46; opacity: var(--stage,0); display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3%; container-type: inline-size; pointer-events: none; transform: translate3d(var(--deck-x,0),var(--deck-y,0),0) translate(-50%,-50%) perspective(850px) rotateX(var(--pitch,25deg)) rotateY(var(--yaw,0deg)) rotateZ(var(--roll,0deg)); transform-style: preserve-3d; }
-.board-plate { position: absolute; z-index: -1; inset: -5%; border-radius: 9%; background: linear-gradient(146deg,#4b5143,#282d23 63%); border: 2px solid #787e61; box-shadow: 0 9px #11170d, 0 15px #b9f543, 0 21px #23251b63, 0 31px 38px #05070433; opacity: var(--base,1); }
-.deck-key { display: grid; place-items: center; position: relative; min-width: 0; min-height: 0; font: 900 clamp(5px,2.5cqw,13px)/1 var(--mono); color: #171914; text-align: center; padding: 0; border-radius: 18%; border: 1px solid #26261961; background: linear-gradient(150deg,#ffffff61,transparent 62%), var(--key-color); box-shadow: inset 0 1.5px #ffffff76, inset 0 -2px #24291e38, 0 5px color-mix(in srgb,var(--key-color),#1d201b 42%), 0 8px #11160e; opacity: calc(1 - var(--scatter,0) * .35); transform: translate3d(calc(var(--scatter,0) * var(--dx)),calc(var(--scatter,0) * (var(--dy) + var(--drift,0px) * var(--drift-factor,0))),0) rotate(calc(var(--scatter,0) * var(--twist))) scale(calc(1 - var(--scatter,0) * .68)); }
+.board-plate { position: absolute; z-index: -1; inset: -5%; border-radius: 9%; background: linear-gradient(146deg,#4b5143,#282d23 63%); border: 2px solid #787e61; box-shadow: 0 9px #11170d, 0 15px #b9f543, 0 21px #23251b63, 0 31px 38px #05070433; opacity: var(--base,1); transform: translateZ(var(--plate-drop,0px)); }
+.deck-key { display: grid; place-items: center; position: relative; min-width: 0; min-height: 0; font: 900 clamp(5px,2.5cqw,13px)/1 var(--mono); color: #171914; text-align: center; padding: 0; border-radius: 18%; border: 1px solid #26261961; background: linear-gradient(150deg,#ffffff61,transparent 62%), var(--key-color); box-shadow: inset 0 1.5px #ffffff76, inset 0 -2px #24291e38, 0 5px color-mix(in srgb,var(--key-color),#1d201b 42%), 0 8px #11160e; opacity: var(--flight-opacity,1); transform: var(--flight,none); }
 .deck-key::before { position: absolute; inset: 6% 10% 12%; border-radius: 15%; content: ''; border: 1px solid #ffffff42; pointer-events: none; }
-.deck-interactive .deck-key { pointer-events: auto; }
+.deck-interactive .deck-key { pointer-events: auto; transition: transform .16s cubic-bezier(.2,.8,.4,1.35), filter .16s; }
+.deck-interactive .deck-key:is(:hover,:focus-visible) { transform: translateZ(7px); }
 .deck-key:hover, .deck-key:focus-visible, .deck-key.key-lit { outline: 2px solid var(--green); outline-offset: 1px; filter: brightness(1.18); }
-.deck-key:active { box-shadow: inset 0 1px #ffffff76, 0 2px #11160e; }
+.deck-interactive .deck-key:active { transform: translateZ(-3px); box-shadow: inset 0 1px #ffffff76, 0 2px #11160e; }
 
 .work { padding-top: 0; }
 .rail-sticky { --rail-top: calc(var(--header) + 11px); }

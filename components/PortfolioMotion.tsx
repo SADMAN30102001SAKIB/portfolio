@@ -57,7 +57,9 @@ export function SiteControls({ email }: { email: string }) {
     function sync() {
       const boundary = (header.current?.offsetHeight ?? 62) + 18
       const current = sections.filter(section => section.getBoundingClientRect().top <= boundary).pop() || sections[0]
-      header.current?.setAttribute('data-tone', current.dataset.theme || 'light')
+      const tone = current.dataset.theme || 'light'
+      if (header.current?.dataset.tone !== tone) header.current?.setAttribute('data-tone', tone)
+      if (document.documentElement.dataset.scrollTheme !== tone) document.documentElement.dataset.scrollTheme = tone
       const viewed = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * .42).pop() || sections[0]
       setActive(viewed.id === 'education' ? 'experience' : viewed.id === 'end' ? 'contact' : viewed.id)
     }
@@ -154,6 +156,19 @@ export function SiteControls({ email }: { email: string }) {
 }
 
 type Group = { name: string; label: string; icon: string; keys: string[]; color: string; skills: string[] }
+type DeckPose = { x: number; y: number; width: number; pitch: number; yaw: number; roll: number; scatter: number }
+
+function blendPose(a: DeckPose, b: DeckPose, t: number): DeckPose {
+  return {
+    x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), width: mix(a.width, b.width, t),
+    pitch: mix(a.pitch, b.pitch, t), yaw: mix(a.yaw, b.yaw, t), roll: mix(a.roll, b.roll, t),
+    scatter: mix(a.scatter, b.scatter, t),
+  }
+}
+
+function atAnchor(box: DOMRect, pitch: number, yaw: number, roll: number): DeckPose {
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: box.width, pitch, yaw, roll, scatter: 0 }
+}
 
 export function MotionStage({ groups }: { groups: Group[] }) {
   const board = useRef<HTMLDivElement>(null)
@@ -169,66 +184,117 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     const skillNode = document.getElementById('deck-skills')!
     const footerNode = document.getElementById('deck-footer')!
     const skillSection = document.getElementById('skills')!
-    const contactSection = document.getElementById('contact')!
     const compact = matchMedia('(max-width: 800px), (prefers-reduced-motion: reduce)')
+    const caps = Array.from(deck.querySelectorAll<HTMLButtonElement>('.deck-key'), (element, i) => {
+      const column = i % 6
+      const row = Math.floor(i / 6)
+      const side = column < 3 ? -1 : 1
+      const pattern = (i * 17 % 37) / 36
+      return {
+        element, side, row,
+        seed: i * 2.39996,
+        delay: (row * .55 + Math.abs(column - 2.5) * .9) * .028,
+        edge: .235 + pattern * .21,
+        lane: (row - 2.5) * .116 + (pattern - .5) * .16,
+        lift: .65 + pattern * .6,
+        turn: side * (36 + pattern * 61),
+      }
+    })
     let frame = 0
+    let lastTime = 0
+    let current: DeckPose | undefined
+    let drift = 0
+    let lastCapsAtRest = false
     let previousInteractive = false
 
-    function paint() {
+    function paint(time: number) {
+      frame = 0
       const hero = heroNode.getBoundingClientRect()
       const skill = skillNode.getBoundingClientRect()
       const footer = footerNode.getBoundingClientRect()
       const skillRect = skillSection.getBoundingClientRect()
       const height = innerHeight
-      let x = 0, y = 0, width = 0, scatter = 0, pitch = 29, yaw = -10, roll = 13
+      const pageWidth = document.documentElement.clientWidth
+      const quiet = compact.matches || document.documentElement.dataset.motion === 'off'
+      const heroPose = atAnchor(hero, 29, -10, 13)
+      const skillPose = atAnchor(skill, 28, -8, 8)
+      const footerPose = atAnchor(footer, 44, 11, -22)
+      const field: DeckPose = { x: pageWidth / 2, y: height * .53, width: skill.width * .78, pitch: 9, yaw: 0, roll: -4, scatter: 1 }
+      let target: DeckPose
 
-      if (compact.matches || document.documentElement.dataset.motion === 'off') {
+      if (quiet) {
         const skillVisible = skill.bottom > 0 && skill.top < height
-        const target = skillVisible ? skill : footer.top < height && footer.bottom > 0 ? footer : hero
-        x = target.left + target.width / 2
-        y = target.top + target.height / 2
-        width = target.bottom > 0 && target.top < height ? target.width : 0
-        pitch = skillVisible ? 24 : 39
-        roll = skillVisible ? -4 : -16
-      } else if (hero.bottom > height * .36) {
-        scatter = smooth(clamp((height * .77 - hero.bottom) / (height * .41)))
-        x = mix(hero.left + hero.width / 2, innerWidth / 2, scatter)
-        y = mix(hero.top + hero.height / 2, height * .56, scatter)
-        width = mix(hero.width, skill.width * .78, scatter)
-      } else if (skillRect.top > height * .59) {
-        x = innerWidth / 2; y = height * .56; width = skill.width * .78; scatter = 1
-      } else if (skillRect.bottom > height * .24) {
-        const start = smooth(clamp((skillRect.top - height * .10) / (height * .49)))
-        const end = smooth(clamp((height * .70 - skillRect.bottom) / (height * .46)))
-        scatter = Math.max(start, end)
-        x = mix(skill.left + skill.width / 2, innerWidth / 2, scatter)
-        y = mix(skill.top + skill.height / 2, height * .55, scatter)
-        width = mix(skill.width, skill.width * .78, scatter)
-        pitch = 28; yaw = -8; roll = 8
+        const footerVisible = footer.bottom > 0 && footer.top < height
+        target = skillVisible ? skillPose : footerVisible ? footerPose : heroPose
+        if (!skillVisible && !footerVisible && (hero.bottom <= 0 || hero.top >= height)) target.width = 0
+      } else if (hero.bottom > height * .23) {
+        const t = smooth(clamp((height * .84 - hero.bottom) / (height * .61)))
+        target = blendPose(heroPose, field, t)
+      } else if (skillRect.top > height * .86) {
+        target = field
+      } else if (skillRect.bottom > height * .14) {
+        const arriving = (skillRect.top - height * .135) / (height * .725)
+        const leaving = (height * .84 - skillRect.bottom) / (height * .70)
+        target = blendPose(skillPose, field, smooth(clamp(Math.max(arriving, leaving))))
       } else {
-        const t = smooth(clamp((height * 1.14 - footer.top) / (height * .85)))
-        x = mix(innerWidth / 2, footer.left + footer.width / 2, t)
-        y = mix(height * .55, footer.top + footer.height / 2, t)
-        width = mix(skill.width * .78, footer.width, t)
-        scatter = 1 - t
-        pitch = 44; yaw = 11; roll = -22
+        const t = smooth(clamp((height * 1.30 - footer.top) / (height * 1.00)))
+        target = blendPose(field, footerPose, t)
       }
-      const skillVisible = width > 0 && scatter < .1 && skillRect.top <= height * .41 && skillRect.bottom > height * .40 &&
-        skill.bottom > 0 && skill.top < height && contactSection.getBoundingClientRect().top > 0
+
+      const nextDrift = scrollY / 560
+      const elapsed = lastTime && time - lastTime < 45 ? time - lastTime : 16.7
+      const follow = 1 - Math.exp(-elapsed / 54)
+      const docked = current?.scatter === 0 && target.scatter === 0
+      current = !current || quiet || docked ? target : blendPose(current, target, follow)
+      drift = quiet || docked ? nextDrift : mix(drift, nextDrift, follow)
+      lastTime = time
+      const unsettled = !quiet && (
+        Math.abs(current.scatter - target.scatter) > .001 ||
+        Math.abs(current.x - target.x) + Math.abs(current.y - target.y) + Math.abs(current.width - target.width) > .75 ||
+        (target.scatter > 0 && Math.abs(drift - nextDrift) > .005)
+      )
+      if (!unsettled) current = target
+      const { x, y, width, scatter, pitch, yaw, roll } = current
+      const skillVisible = width > 0 && scatter < .035 && target.scatter < .035 &&
+        skillRect.top <= height * .41 && skillRect.bottom > height * .40 && skill.bottom > 0 && skill.top < height
       if (skillVisible !== previousInteractive) { previousInteractive = skillVisible; setInteractive(skillVisible) }
+
       deck.style.setProperty('--deck-x', `${x}px`)
       deck.style.setProperty('--deck-y', `${y}px`)
       deck.style.setProperty('--deck-width', `${Math.max(0, width)}px`)
-      deck.style.setProperty('--pitch', `${pitch}deg`)
-      deck.style.setProperty('--yaw', `${yaw}deg`)
-      deck.style.setProperty('--roll', `${roll}deg`)
-      deck.style.setProperty('--scatter', String(scatter))
-      deck.style.setProperty('--base', String(1 - clamp(scatter * 1.65)))
-      deck.style.setProperty('--drift', `${Math.sin(scrollY / 460) * 5}vmin`)
+      const recoil = Math.sin(scatter * Math.PI)
+      deck.style.setProperty('--pitch', `${pitch + recoil * 15}deg`)
+      deck.style.setProperty('--yaw', `${yaw - recoil * 10}deg`)
+      deck.style.setProperty('--roll', `${roll + recoil * 9}deg`)
+      deck.style.setProperty('--base', String(1 - smooth(clamp((scatter - .035) / .45))))
+      deck.style.setProperty('--plate-drop', `${scatter * -65}px`)
       deck.style.setProperty('--stage', width > 0 ? '1' : '0')
+
+      if (scatter > 0 || !lastCapsAtRest) {
+        for (const { element, side, row, seed, delay, edge, lane, lift, turn } of caps) {
+          const phase = clamp((scatter - delay) / (.84 - delay * .25))
+          const travel = smooth(phase)
+          const arc = Math.sin(phase * Math.PI)
+          const float = drift + seed
+          if (phase === 0) {
+            element.style.removeProperty('--flight')
+            element.style.removeProperty('--flight-opacity')
+            continue
+          }
+          const dx = side * (pageWidth * edge * travel + width * .17 * arc) + Math.cos(float * 1.2) * 19 * travel
+          const dy = height * lane * travel - height * (row % 2 ? .20 : .13) * arc + Math.sin(float) * 22 * travel
+          const depth = (74 * arc + 24 * travel * Math.cos(float * .85)) * lift
+          const flip = turn * (.65 * travel + .95 * arc)
+          const twist = side * 58 * arc + 32 * travel * Math.sin(float)
+          element.style.setProperty('--flight', `translate3d(${dx}px,${dy}px,${depth}px) rotateX(${flip}deg) rotateY(${twist}deg) rotateZ(${(side * 44 + 30 * Math.cos(seed)) * travel}deg) scale(${1 - .67 * travel})`)
+          element.style.setProperty('--flight-opacity', String(1 - .34 * travel))
+        }
+      }
+      lastCapsAtRest = scatter === 0
+      if (unsettled) frame = requestAnimationFrame(paint)
     }
 
-    const queue = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint) }
+    const queue = () => { if (!frame) frame = requestAnimationFrame(paint) }
     const resize = new ResizeObserver(queue)
     resize.observe(document.body)
     for (const node of [heroNode, skillNode, footerNode]) resize.observe(node)
@@ -236,7 +302,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     addEventListener('resize', queue)
     addEventListener('portfolio-motion', queue)
     compact.addEventListener('change', queue)
-    paint()
+    paint(performance.now())
     return () => {
       resize.disconnect()
       cancelAnimationFrame(frame)
@@ -263,15 +329,12 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     </div></div>
     <div ref={board} className={`build-deck ${interactive ? 'deck-interactive' : ''}`} aria-hidden={!interactive} inert={!interactive} onPointerLeave={() => setHovered(null)}>
       <div className="board-plate" />
-      {keys.map(({ label, group, index }, i) => {
-        const angle = i * 2.39996
-        const spread = .72 + (i % 5) * .09
-        const horizontal = Math.cos(angle)
-        return <button className={`deck-key ${interactive && active === index ? 'key-lit' : ''}`} key={label}
+      {keys.map(({ label, group, index }) =>
+        <button className={`deck-key ${interactive && active === index ? 'key-lit' : ''}`} key={label}
           type="button" aria-label={`${label}: ${group.label}`} aria-pressed={selected === index}
           onPointerEnter={() => setHovered(index)} onFocus={() => setHovered(index)} onBlur={() => setHovered(null)} onClick={() => setSelected(selected === index ? null : index)}
-          style={{ '--key-color': group.color, '--dx': `${((i % 7 === 0 ? horizontal : Math.sign(horizontal) * (.48 + Math.abs(horizontal) * .52)) * spread * 48).toFixed(3)}vw`, '--dy': `${(Math.sin(angle) * spread * 37).toFixed(3)}vh`, '--drift-factor': (i % 5 - 2) / 2, '--twist': `${(i * 23 % 121) - 60}deg` } as CSSProperties}><span>{label}</span></button>
-      })}
+          style={{ '--key-color': group.color } as CSSProperties}><span>{label}</span></button>
+      )}
     </div>
   </div>
 }
