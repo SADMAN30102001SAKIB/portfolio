@@ -52,6 +52,8 @@ export function SiteControls({ email }: { email: string }) {
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-theme]'))
+    const timeline = document.querySelector<HTMLElement>('.timeline')
+    const ticker = document.querySelector('.ticker-band')
     let frame = 0
     let bootFrame = 0
     function sync() {
@@ -62,6 +64,10 @@ export function SiteControls({ email }: { email: string }) {
       if (document.documentElement.dataset.scrollTheme !== tone) document.documentElement.dataset.scrollTheme = tone
       const viewed = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * .42).pop() || sections[0]
       setActive(viewed.id === 'education' ? 'experience' : viewed.id === 'end' ? 'contact' : viewed.id)
+      if (timeline) {
+        const r = timeline.getBoundingClientRect()
+        timeline.style.setProperty('--timeline-progress', String(clamp((innerHeight * .73 - r.top) / Math.max(1, r.height * .82))))
+      }
     }
     const queue = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(sync) }
     addEventListener('scroll', queue, { passive: true })
@@ -87,21 +93,41 @@ export function SiteControls({ email }: { email: string }) {
     }), { threshold: .13 })
     observed.forEach(el => observer.observe(el))
 
-    if (!reduced.matches && !location.hash && scrollY < 30 && performance.now() < 1100) {
+    const tickerObserver = new IntersectionObserver(([entry]) => ticker?.classList.toggle('ticker-live', entry.isIntersecting))
+    if (ticker) tickerObserver.observe(ticker)
+
+    let firstVisit = true
+    try { firstVisit = sessionStorage.getItem('ss-intro-seen') !== '1' } catch {}
+    function skipBoot() {
+      cancelAnimationFrame(bootFrame)
+      setBoot(-1)
+    }
+    const skipOnKey = (event: KeyboardEvent) => { if (event.key === 'Escape' || event.key === 'Tab') skipBoot() }
+    if (firstVisit && !reduced.matches && !location.hash && scrollY < 30 && performance.now() < 750) {
+      try { sessionStorage.setItem('ss-intro-seen', '1') } catch {}
       const start = performance.now()
       const tick = (t: number) => {
-        const value = clamp((t - start) / 570)
-        setBoot(value >= 1 && t - start > 850 ? -1 : Math.floor(value * 100))
-        if (t - start <= 850) bootFrame = requestAnimationFrame(tick)
+        const value = clamp((t - start) / 545)
+        setBoot(value >= 1 && t - start > 905 ? -1 : Math.floor((1 - (1 - value) ** 1.45) * 100))
+        if (t - start <= 905) bootFrame = requestAnimationFrame(tick)
       }
       bootFrame = requestAnimationFrame(tick)
+      addEventListener('keydown', skipOnKey)
+      addEventListener('pointerdown', skipBoot, { once: true })
+      addEventListener('scroll', skipBoot, { once: true, passive: true })
+      reduced.addEventListener('change', skipBoot)
     }
     return () => {
       observer.disconnect()
+      tickerObserver.disconnect()
       cancelAnimationFrame(bootFrame)
       cancelAnimationFrame(frame)
       removeEventListener('scroll', queue)
       removeEventListener('resize', queue)
+      removeEventListener('keydown', skipOnKey)
+      removeEventListener('pointerdown', skipBoot)
+      removeEventListener('scroll', skipBoot)
+      reduced.removeEventListener('change', skipBoot)
     }
   }, [])
 
@@ -123,8 +149,8 @@ export function SiteControls({ email }: { email: string }) {
 
   return <>
     {boot >= 0 && <div className={`boot ${boot === 100 ? 'boot-done' : ''}`} aria-hidden="true">
-      <div className="boot-readout"><p>SS / PORTFOLIO OS</p><b>{String(boot).padStart(2, '0')}<small>%</small></b><span><i style={{ width: `${boot}%` }} /></span><p>INITIALIZING WORKSPACE</p></div>
-      <div className="boot-tiles">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ '--tile': `${(i * 29 % 13) * 10}ms` } as CSSProperties} />)}</div>
+      <div className="boot-readout"><p>SS / PORTFOLIO OS</p><b>{String(boot).padStart(2, '0')}<small>%</small></b><span><i style={{ width: `${boot}%` }} /></span><p>{boot < 40 ? 'INITIALIZING WORKSPACE' : boot < 100 ? 'ASSEMBLING BUILD DECK' : 'WORKSPACE READY'} <small>ESC TO SKIP</small></p></div>
+      <div className="boot-tiles">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ '--tile': `${(i % 8) * 11 + (i * 29 % 11) * 12}ms` } as CSSProperties} />)}</div>
     </div>}
     <a className="skip-link" href="#main">Skip to content</a>
     <header ref={header} className="site-header" data-tone="light">
@@ -185,6 +211,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     const footerNode = document.getElementById('deck-footer')!
     const skillSection = document.getElementById('skills')!
     const compact = matchMedia('(max-width: 800px), (prefers-reduced-motion: reduce)')
+    const fine = matchMedia('(pointer: fine)')
     const caps = Array.from(deck.querySelectorAll<HTMLButtonElement>('.deck-key'), (element, i) => {
       const column = i % 6
       const row = Math.floor(i / 6)
@@ -206,6 +233,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     let drift = 0
     let lastCapsAtRest = false
     let previousInteractive = false
+    let pointerX = 0, pointerY = 0, tiltX = 0, tiltY = 0
 
     function paint(time: number) {
       frame = 0
@@ -216,9 +244,9 @@ export function MotionStage({ groups }: { groups: Group[] }) {
       const height = innerHeight
       const pageWidth = document.documentElement.clientWidth
       const quiet = compact.matches || document.documentElement.dataset.motion === 'off'
-      const heroPose = atAnchor(hero, 29, -10, 13)
-      const skillPose = atAnchor(skill, 28, -8, 8)
-      const footerPose = atAnchor(footer, 44, 11, -22)
+      const heroPose = atAnchor(hero, 36, -15, 12)
+      const skillPose = atAnchor(skill, 35, -12, 7)
+      const footerPose = atAnchor(footer, 45, 14, -19)
       const field: DeckPose = { x: pageWidth / 2, y: height * .53, width: skill.width * .78, pitch: 9, yaw: 0, roll: -4, scatter: 1 }
       let target: DeckPose
 
@@ -243,7 +271,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
 
       const nextDrift = scrollY / 560
       const elapsed = lastTime && time - lastTime < 45 ? time - lastTime : 16.7
-      const follow = 1 - Math.exp(-elapsed / 54)
+      const follow = 1 - Math.exp(-elapsed / 65)
       const docked = current?.scatter === 0 && target.scatter === 0
       current = !current || quiet || docked ? target : blendPose(current, target, follow)
       drift = quiet || docked ? nextDrift : mix(drift, nextDrift, follow)
@@ -255,6 +283,10 @@ export function MotionStage({ groups }: { groups: Group[] }) {
       )
       if (!unsettled) current = target
       const { x, y, width, scatter, pitch, yaw, roll } = current
+      const wantedX = quiet ? 0 : pointerX * (1 - scatter) * 9
+      const wantedY = quiet ? 0 : pointerY * (1 - scatter) * 5
+      tiltX = quiet ? 0 : mix(tiltX, wantedX, follow)
+      tiltY = quiet ? 0 : mix(tiltY, wantedY, follow)
       const skillVisible = width > 0 && scatter < .035 && target.scatter < .035 &&
         skillRect.top <= height * .41 && skillRect.bottom > height * .40 && skill.bottom > 0 && skill.top < height
       if (skillVisible !== previousInteractive) { previousInteractive = skillVisible; setInteractive(skillVisible) }
@@ -263,8 +295,8 @@ export function MotionStage({ groups }: { groups: Group[] }) {
       deck.style.setProperty('--deck-y', `${y}px`)
       deck.style.setProperty('--deck-width', `${Math.max(0, width)}px`)
       const recoil = Math.sin(scatter * Math.PI)
-      deck.style.setProperty('--pitch', `${pitch + recoil * 15}deg`)
-      deck.style.setProperty('--yaw', `${yaw - recoil * 10}deg`)
+      deck.style.setProperty('--pitch', `${pitch - tiltY + recoil * 13}deg`)
+      deck.style.setProperty('--yaw', `${yaw + tiltX - recoil * 9}deg`)
       deck.style.setProperty('--roll', `${roll + recoil * 9}deg`)
       deck.style.setProperty('--base', String(1 - smooth(clamp((scatter - .035) / .45))))
       deck.style.setProperty('--plate-drop', `${scatter * -65}px`)
@@ -278,28 +310,35 @@ export function MotionStage({ groups }: { groups: Group[] }) {
           const float = drift + seed
           if (phase === 0) {
             element.style.removeProperty('--flight')
-            element.style.removeProperty('--flight-opacity')
             continue
           }
           const dx = side * (pageWidth * edge * travel + width * .17 * arc) + Math.cos(float * 1.2) * 19 * travel
           const dy = height * lane * travel - height * (row % 2 ? .20 : .13) * arc + Math.sin(float) * 22 * travel
-          const depth = (74 * arc + 24 * travel * Math.cos(float * .85)) * lift
+          const depth = (86 * arc + 22 * travel * Math.cos(float * .85)) * lift
           const flip = turn * (.65 * travel + .95 * arc)
           const twist = side * 58 * arc + 32 * travel * Math.sin(float)
           element.style.setProperty('--flight', `translate3d(${dx}px,${dy}px,${depth}px) rotateX(${flip}deg) rotateY(${twist}deg) rotateZ(${(side * 44 + 30 * Math.cos(seed)) * travel}deg) scale(${1 - .67 * travel})`)
-          element.style.setProperty('--flight-opacity', String(1 - .34 * travel))
         }
       }
       lastCapsAtRest = scatter === 0
-      if (unsettled) frame = requestAnimationFrame(paint)
+      if (unsettled || Math.abs(tiltX - wantedX) + Math.abs(tiltY - wantedY) > .03) frame = requestAnimationFrame(paint)
     }
 
     const queue = () => { if (!frame) frame = requestAnimationFrame(paint) }
+    const point = (event: PointerEvent) => {
+      if (!fine.matches || compact.matches || current?.scatter === 1 || event.pointerType !== 'mouse') return
+      pointerX = event.clientX / innerWidth * 2 - 1
+      pointerY = event.clientY / innerHeight * 2 - 1
+      queue()
+    }
+    const resetPointer = () => { pointerX = pointerY = 0; queue() }
     const resize = new ResizeObserver(queue)
     resize.observe(document.body)
     for (const node of [heroNode, skillNode, footerNode]) resize.observe(node)
     addEventListener('scroll', queue, { passive: true })
     addEventListener('resize', queue)
+    addEventListener('pointermove', point, { passive: true })
+    document.documentElement.addEventListener('pointerleave', resetPointer)
     addEventListener('portfolio-motion', queue)
     compact.addEventListener('change', queue)
     paint(performance.now())
@@ -308,6 +347,8 @@ export function MotionStage({ groups }: { groups: Group[] }) {
       cancelAnimationFrame(frame)
       removeEventListener('scroll', queue)
       removeEventListener('resize', queue)
+      removeEventListener('pointermove', point)
+      document.documentElement.removeEventListener('pointerleave', resetPointer)
       removeEventListener('portfolio-motion', queue)
       compact.removeEventListener('change', queue)
     }
@@ -330,10 +371,18 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     <div ref={board} className={`build-deck ${interactive ? 'deck-interactive' : ''}`} aria-hidden={!interactive} inert={!interactive} onPointerLeave={() => setHovered(null)}>
       <div className="board-plate" />
       {keys.map(({ label, group, index }) =>
-        <button className={`deck-key ${interactive && active === index ? 'key-lit' : ''}`} key={label}
+        <div className={`key-slot ${interactive && active === index ? 'key-slot-lit' : ''}`} key={label}
+          style={{ '--key-color': group.color } as CSSProperties}>
+          <span className="key-socket" aria-hidden="true" />
+          <button className="deck-key"
           type="button" aria-label={`${label}: ${group.label}`} aria-pressed={selected === index}
           onPointerEnter={() => setHovered(index)} onFocus={() => setHovered(index)} onBlur={() => setHovered(null)} onClick={() => setSelected(selected === index ? null : index)}
-          style={{ '--key-color': group.color } as CSSProperties}><span>{label}</span></button>
+          >
+            <span className="key-back" aria-hidden="true" />
+            <span className="key-walls" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span className="key-face"><b>{label}</b></span>
+          </button>
+        </div>
       )}
     </div>
   </div>

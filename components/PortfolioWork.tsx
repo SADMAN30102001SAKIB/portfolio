@@ -53,12 +53,33 @@ export function ProjectRail({ projects }: { projects: Project[] }) {
     const row = track.current!
     const canPin = () => media.matches && document.documentElement.dataset.motion !== 'off'
     let frame = 0
-    function paint() {
+    let previousTime = 0
+    let shown = 0
+    let displayedIndex = -1
+
+    function render(position: number) {
+      const progress = position / (steps.current.max || 1)
+      row.style.transform = `translate3d(${-position}px,0,0)`
+      meter.current?.style.setProperty('--rail-progress', String(progress))
+      const next = Math.round(progress * (steps.current.offsets.length - 1))
+      if (next !== displayedIndex) {
+        displayedIndex = next
+        setIndex(next)
+      }
+    }
+    function paint(time: number) {
+      frame = 0
       if (!canPin()) return
       const position = Math.max(0, Math.min(steps.current.max, -section.getBoundingClientRect().top + steps.current.head))
-      row.style.transform = `translate3d(${-position}px,0,0)`
-      meter.current?.style.setProperty('--rail-progress', String(position / (steps.current.max || 1)))
-      setIndex(Math.round(position / (steps.current.max || 1) * (steps.current.offsets.length - 1)))
+      const elapsed = previousTime && time - previousTime < 45 ? time - previousTime : 16.7
+      previousTime = time
+      if (Math.abs(position - shown) <= .6 || row.contains(document.activeElement) && document.activeElement?.matches(':focus-visible')) {
+        shown = position
+      } else {
+        shown += (position - shown) * (1 - Math.exp(-elapsed / 55))
+        frame = requestAnimationFrame(paint)
+      }
+      render(shown)
     }
     function measure() {
       setWide(canPin())
@@ -72,9 +93,10 @@ export function ProjectRail({ projects }: { projects: Project[] }) {
       const offsets = Array.from(row.querySelectorAll('.project-card'), (_, i) => max * i / Math.max(1, projects.length - 1))
       steps.current = { head, max, offsets }
       section.style.height = `${pin.offsetHeight + max}px`
-      paint()
+      shown = Math.max(0, Math.min(max, -section.getBoundingClientRect().top + head))
+      render(shown)
     }
-    const queue = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint) }
+    const queue = () => { if (!frame) frame = requestAnimationFrame(paint) }
     const resize = new ResizeObserver(measure)
     resize.observe(pin)
     resize.observe(row)
@@ -116,7 +138,11 @@ export function ProjectRail({ projects }: { projects: Project[] }) {
           </div>
           {projects.map((project, i) => <article className="project-card" key={project.id} onFocusCapture={event => {
             const r = event.currentTarget.getBoundingClientRect()
-            if (wide && (r.left < 0 || r.right > innerWidth) && !event.currentTarget.matches(':hover')) goTo(i, true)
+            if (wide && (r.left < 0 || r.right > innerWidth) && !event.currentTarget.matches(':hover') && rail.current) {
+              const visibleAt = Math.max(0, Math.min(steps.current.max, event.currentTarget.offsetLeft - 45))
+              if (track.current) track.current.scrollLeft = 0
+              window.scrollTo({ top: rail.current.getBoundingClientRect().top + scrollY - steps.current.head + visibleAt, behavior: 'instant' })
+            }
           }}>
             <ProjectArtwork index={i} />
             <div className="project-body">

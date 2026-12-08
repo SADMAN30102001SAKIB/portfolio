@@ -4,6 +4,7 @@ import { certificates, contact, education, experiences, personalInfo, projects, 
 import { ContactDesk, SiteControls, MotionStage } from '@/components/PortfolioMotion'
 import { ProjectRail } from '@/components/PortfolioWork'
 import { ProjectArchive } from '@/components/PortfolioArchive'
+import PortraitPixels from '@/components/PortraitPixels'
 
 const groups = [
   { name: 'Frontend', label: 'Interface & web', icon: '▣', keys: ['TS', 'JS', 'REACT', 'NEXT', 'CSS', 'HTML'], color: '#c4fb45' },
@@ -55,7 +56,7 @@ export default function HomePage() {
                 <span className="profile-tag">FIG. 01<br />THE DEVELOPER</span>
                 <Image src="/sadman-profile.webp" width={420} height={420} fetchPriority="high" loading="eager" alt="Sadman Sakib" />
                 <span className="profile-cross" aria-hidden="true">+</span>
-                <span className="profile-pixels" aria-hidden="true" />
+                <PortraitPixels />
               </div>
               <div className="profile-status"><span>● ONLINE</span><span>RAJSHAHI / BD</span></div>
             </div>
@@ -136,7 +137,7 @@ export default function HomePage() {
     <footer className="panel-dark site-footer" id="end" data-theme="dark">
       <div className="shell">
         <div className="footer-grid">
-          <div><Marker number="08">End of transmission</Marker><p className="display footer-title">THINK.<br />BUILD.<br /><em>SHIP.</em><br />REPEAT.</p>
+          <div><Marker number="08">End of transmission</Marker><p className="display footer-title reveal"><span>THINK.</span><span>BUILD.</span><span><em>SHIP.</em></span><span>REPEAT.</span></p>
             <div className="socials"><a href={contact.github} aria-label="GitHub"><Github size={19} /></a><a href={contact.linkedin} aria-label="LinkedIn"><Linkedin size={19} /></a><a href="#home" aria-label="Back to top"><ArrowUpRight size={19} /></a></div>
           </div>
           <div className="footer-visual"><div className="deck-anchor footer-deck" id="deck-footer" aria-hidden="true" /><span>FIG. 02 / THE BUILD DECK</span></div>
