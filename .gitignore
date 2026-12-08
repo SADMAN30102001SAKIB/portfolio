@@ -38,5 +38,5 @@ next-env.d.ts
 # reference copy of another portfolio (contains .env files)
 /portfolio-main/
 
-# full-size source photo, kept local only
-/public/sadman-profile.jpg
+# full-size source photos, kept local only (outside public/ so builds never ship them)
+/source-photos/
