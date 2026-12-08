@@ -59,6 +59,7 @@ export const projects: Project[] = [
     technologies: ["Next.js 14", "TypeScript", "Tailwind CSS", "PostgreSQL", "Prisma", "NextAuth.js v5", "Judge0 API", "Google Gemini", "Monaco Editor", "Resend", "Vercel"],
     category: "Web Development",
     featured: true,
+    liveUrl: "https://algoloom.sadman.me",
     githubUrl: "https://github.com/SADMAN30102001SAKIB/algoloom",
     startDate: "2025-10",
     endDate: "2026-01",
@@ -84,6 +85,7 @@ export const projects: Project[] = [
     technologies: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS", "PostgreSQL", "Prisma", "NextAuth.js", "Stripe", "Vercel", "React DnD", "Zustand", "Service Worker"],
     category: "Web Development",
     featured: true,
+    liveUrl: "https://staticsitebuilder.sadman.me",
     githubUrl: "https://github.com/SADMAN30102001SAKIB/static-site-builder",
     startDate: "2025-06",
     endDate: "2025-09",
@@ -134,6 +136,7 @@ export const projects: Project[] = [
     technologies: ["Next.js 15", "TypeScript", "PostgreSQL", "CSS Modules", "Vercel", "Session Auth", "RBAC"],
     category: "Web Development",
     featured: false,
+    liveUrl: "https://ruet-ugrms.sadman.me",
     githubUrl: "https://github.com/SADMAN30102001SAKIB/ruet-undergraduate-result-management-system",
     startDate: "2025-05",
     endDate: "2025-07",
@@ -156,6 +159,7 @@ export const projects: Project[] = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Appwrite", "PWA", "Discord API", "Python", "MQL5", "MetaTrader", "VPS"],
     category: "Web Development",
     featured: false,
+    liveUrl: "https://nexusfuturefund.sadman.me",
     githubUrl: "https://github.com/SADMAN30102001SAKIB/nexus-future-fund",
     additionalLinks: [
       {
@@ -267,6 +271,7 @@ export const projects: Project[] = [
     technologies: ["JavaScript", "Python", "Flask", "KaTeX", "SymPy", "LaTeX"],
     category: "Web Development",
     featured: true,
+    liveUrl: "https://odesolver.sadman.me",
     githubUrl: "https://github.com/SADMAN30102001SAKIB/ordinary-differential-equation-solver-client",
     additionalLinks: [
       {
