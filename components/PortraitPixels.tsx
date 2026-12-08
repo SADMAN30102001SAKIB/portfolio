@@ -17,24 +17,33 @@ export default function PortraitPixels() {
     const compact = matchMedia('(max-width: 800px)')
     let frame = 0
     let previous = ''
-    const intro = !location.hash && scrollY < 20 && performance.now() < 900
-    const start = performance.now() + 150
+    const root = document.documentElement
+    const intro = root.hasAttribute('data-portrait-intro') && scrollY < 20
+    // the reveal starts once the cut-out has actually loaded, not on a fixed timer
+    let start = 0
+    const finish = () => root.removeAttribute('data-portrait-intro')
+    if (!intro) finish()
 
     function paint(time: number) {
       frame = 0
       const quiet = reduced.matches || document.documentElement.dataset.motion === 'off'
-      if (quiet || !source.naturalWidth) {
+      if (quiet) {
         canvas.style.opacity = '0'
         source.style.opacity = ''
+        finish()
         return
       }
+      if (!source.complete || !source.naturalWidth) return   // the load listener calls back
+      if (intro && !start) start = time + 60
       const bounds = panel.getBoundingClientRect()
       if (bounds.bottom < 0 || bounds.top > innerHeight) {
         canvas.style.opacity = '0'
         source.style.opacity = ''
+        finish()
         return
       }
       const opening = intro ? Math.max(0, Math.min(1, (time - start) / 850)) : 1
+      if (opening >= 1) finish()
       const leaving = compact.matches ? 0 : Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / (hero.offsetHeight * .72)))
       const pixel = Math.round(Math.max(1 + 24 * (1 - opening) ** 2, 1 + 19 * leaving ** 2))
       const cover = pixel > 1 ? Math.min(1, (pixel - 1) / 2) : 0
@@ -65,6 +74,7 @@ export default function PortraitPixels() {
     reduced.addEventListener('change', queue)
     queue()
     return () => {
+      finish()
       source.style.opacity = ''
       cancelAnimationFrame(frame)
       resize.disconnect()

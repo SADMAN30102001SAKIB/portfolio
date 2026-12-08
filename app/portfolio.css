@@ -137,6 +137,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .profile-image img, .profile-pixels { position: absolute; z-index: 2; right: -6%; bottom: 0; width: 128%; height: auto; aspect-ratio: 921 / 783; filter: saturate(.96) contrast(1.04) drop-shadow(5px 5px 0 #161814); }
 .profile-tag { position: absolute; z-index: 3; top: 11px; left: 11px; background: var(--ink); color: var(--green); padding: 6px; font: 700 .63rem/1.15 var(--mono); }
 .profile-cross { position: absolute; z-index: 3; bottom: 5px; right: 10px; color: white; font: 700 2rem/1 var(--mono); }
+[data-portrait-intro] .profile-cutout { opacity: 0; animation: portrait-fallback 0s 6s forwards; }
+@keyframes portrait-fallback { to { opacity: 1; } }
 .profile-pixels { z-index: 2; opacity: 0; filter: none; image-rendering: pixelated; pointer-events: none; }
 .profile-stamp { position: absolute; right: -25px; bottom: 18%; z-index: 3; padding: 8px 12px 9px 8px; background: var(--green); border: 1px solid var(--ink); box-shadow: 3px 3px var(--ink); font: 700 .67rem/1.08 var(--mono); transform: rotate(-5deg); }
 .profile-stamp span { position: absolute; top: 4px; right: 3px; font-size: .55rem; }

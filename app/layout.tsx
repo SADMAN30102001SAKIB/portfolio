@@ -27,13 +27,19 @@ export const metadata: Metadata = {
   },
 }
 
+const portraitIntro = `try{if(document.visibilityState==='visible'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-portrait-intro','')}catch(e){}`
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${body.variable} ${mono.variable} ${grotesk.variable}`}>
+    <html lang="en" className={`${body.variable} ${mono.variable} ${grotesk.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: hide the portrait if the pixel intro will play, so the sharp photo never flashes first. */}
+        <script dangerouslySetInnerHTML={{ __html: portraitIntro }} />
+      </head>
       <body>{children}</body>
     </html>
   )
