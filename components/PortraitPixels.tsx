@@ -34,7 +34,9 @@ export default function PortraitPixels() {
         return
       }
       if (!source.complete || !source.naturalWidth) return   // the load listener calls back
-      if (intro && !start) start = time + 60
+      // wait for the boot loader to clear so the reveal is actually seen
+      if (intro && !start && !root.hasAttribute('data-boot')) start = time + 60
+      canvas.style.background = 'none'   // the canvas takes over from the CSS placeholder
       const bounds = panel.getBoundingClientRect()
       if (bounds.bottom < 0 || bounds.top > innerHeight) {
         canvas.style.opacity = '0'
@@ -42,7 +44,7 @@ export default function PortraitPixels() {
         finish()
         return
       }
-      const opening = intro ? Math.max(0, Math.min(1, (time - start) / 850)) : 1
+      const opening = intro ? (start ? Math.max(0, Math.min(1, (time - start) / 850)) : 0) : 1
       if (opening >= 1) finish()
       const leaving = compact.matches ? 0 : Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / (hero.offsetHeight * .72)))
       const pixel = Math.round(Math.max(1 + 24 * (1 - opening) ** 2, 1 + 19 * leaving ** 2))

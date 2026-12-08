@@ -18,7 +18,7 @@ export function SiteControls({ email }: { email: string }) {
   const ripple = useRef<HTMLSpanElement>(null)
   const [menu, setMenu] = useState(false)
   const [active, setActive] = useState('')
-  const [boot, setBoot] = useState(-1)
+  const [boot, setBoot] = useState(0)   // rendered on the server; CSS shows it only when <html data-boot> is set
   const [copyStatus, setCopyStatus] = useState('')
   const [paused, setPaused] = useState(false)
 
@@ -97,20 +97,23 @@ export function SiteControls({ email }: { email: string }) {
     const tickerObserver = new IntersectionObserver(([entry]) => ticker?.classList.toggle('ticker-live', entry.isIntersecting))
     if (ticker) tickerObserver.observe(ticker)
 
-    let firstVisit = true
-    try { firstVisit = sessionStorage.getItem('ss-intro-seen') !== '1' } catch {}
+    const root = document.documentElement
     function skipBoot() {
       cancelAnimationFrame(bootFrame)
+      root.removeAttribute('data-boot')
       setBoot(-1)
     }
     const skipOnKey = (event: KeyboardEvent) => { if (event.key === 'Escape' || event.key === 'Tab') skipBoot() }
-    if (firstVisit && !reduced.matches && !location.hash && scrollY < 30 && performance.now() < 750) {
-      try { sessionStorage.setItem('ss-intro-seen', '1') } catch {}
+    // the head script set data-boot before first paint on a first visit; otherwise drop the hidden loader
+    if (!root.hasAttribute('data-boot') || reduced.matches) skipBoot()
+    else {
       const start = performance.now()
       const tick = (t: number) => {
         const value = clamp((t - start) / 545)
-        setBoot(value >= 1 && t - start > 905 ? -1 : Math.floor((1 - (1 - value) ** 1.45) * 100))
-        if (t - start <= 905) bootFrame = requestAnimationFrame(tick)
+        const done = value >= 1 && t - start > 905
+        if (done) { skipBoot(); return }
+        setBoot(Math.floor((1 - (1 - value) ** 1.45) * 100))
+        bootFrame = requestAnimationFrame(tick)
       }
       bootFrame = requestAnimationFrame(tick)
       addEventListener('keydown', skipOnKey)

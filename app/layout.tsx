@@ -27,7 +27,8 @@ export const metadata: Metadata = {
   },
 }
 
-const portraitIntro = `try{if(document.visibilityState==='visible'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-portrait-intro','')}catch(e){}`
+// Runs before first paint, so the boot loader and the portrait intro are decided before anything is drawn.
+const firstPaint = `try{var d=document.documentElement;if(document.visibilityState==='visible'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-portrait-intro','');var seen=false;try{seen=sessionStorage.getItem('ss-intro-seen')==='1';sessionStorage.setItem('ss-intro-seen','1')}catch(e){}if(!seen)d.setAttribute('data-boot','')}}catch(e){}`
 
 export default function RootLayout({
   children,
@@ -37,8 +38,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${body.variable} ${mono.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <head>
-        {/* Before first paint: hide the portrait if the pixel intro will play, so the sharp photo never flashes first. */}
-        <script dangerouslySetInnerHTML={{ __html: portraitIntro }} />
+        {/* First visit: show the boot loader from the first frame. Pixel intro: hide the sharp photo until it starts. */}
+        <script dangerouslySetInnerHTML={{ __html: firstPaint }} />
       </head>
       <body>{children}</body>
     </html>
