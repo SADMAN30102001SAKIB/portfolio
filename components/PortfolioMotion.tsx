@@ -233,6 +233,14 @@ export function MotionStage({ groups }: { groups: Group[] }) {
     let current: DeckPose | undefined
     let drift = 0
     let lastCapsAtRest = false
+    // inherited custom properties restyle the whole deck, so only write the ones that changed
+    const written = new Map<string, string>()
+    const put = (name: string, value: string) => {
+      if (written.get(name) === value) return
+      written.set(name, value)
+      deck.style.setProperty(name, value)
+    }
+    let scattered = false
     let previousInteractive = false
     let pointerX = 0, pointerY = 0, tiltX = 0, tiltY = 0
 
@@ -292,18 +300,20 @@ export function MotionStage({ groups }: { groups: Group[] }) {
         skillRect.top <= height * .41 && skillRect.bottom > height * .40 && skill.bottom > 0 && skill.top < height
       if (skillVisible !== previousInteractive) { previousInteractive = skillVisible; setInteractive(skillVisible) }
 
-      deck.style.setProperty('--deck-x', `${x}px`)
-      deck.style.setProperty('--deck-y', `${y}px`)
-      deck.style.setProperty('--deck-width', `${Math.max(0, width)}px`)
+      put('--deck-x', `${x.toFixed(1)}px`)
+      put('--deck-y', `${y.toFixed(1)}px`)
+      put('--deck-width', `${Math.max(0, width).toFixed(1)}px`)
       const recoil = Math.sin(scatter * Math.PI)
-      deck.style.setProperty('--pitch', `${pitch - tiltY + recoil * 13}deg`)
-      deck.style.setProperty('--yaw', `${yaw + tiltX - recoil * 9}deg`)
-      deck.style.setProperty('--roll', `${roll + recoil * 9}deg`)
-      deck.style.setProperty('--base', String(1 - smooth(clamp((scatter - .035) / .45))))
-      deck.style.setProperty('--plate-drop', `${scatter * -65}px`)
+      put('--pitch', `${(pitch - tiltY + recoil * 13).toFixed(2)}deg`)
+      put('--yaw', `${(yaw + tiltX - recoil * 9).toFixed(2)}deg`)
+      put('--roll', `${(roll + recoil * 9).toFixed(2)}deg`)
+      put('--base', (1 - smooth(clamp((scatter - .035) / .45))).toFixed(3))
+      put('--plate-drop', `${(scatter * -65).toFixed(1)}px`)
       const soften = smooth(clamp((scatter - .12) / .55))
-      deck.style.setProperty('--ghost', (1 - soften * .55).toFixed(3))
-      deck.style.setProperty('--stage', width > 0 ? '1' : '0')
+      put('--ghost', (1 - soften * .55).toFixed(2))
+      put('--stage', width > 0 ? '1' : '0')
+      // once the keys are mostly in flight, drop the walls, sockets and plate: far fewer 3D layers to composite
+      if ((scatter > .55) !== scattered) { scattered = scatter > .55; deck.classList.toggle('deck-scattered', scattered) }
 
       if (scatter > 0 || !lastCapsAtRest) {
         for (const { element, side, row, seed, delay, edge, lane, lift, turn } of caps) {
