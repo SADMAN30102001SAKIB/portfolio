@@ -34,3 +34,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# reference copy of another portfolio (contains .env files)
+/portfolio-main/
+
+# full-size source photo, kept local only
+/public/sadman-profile.jpg
