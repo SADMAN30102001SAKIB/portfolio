@@ -60,7 +60,8 @@ export default function HomePage() {
               </div>
               <div className="profile-status"><span>● ONLINE</span><span>RAJSHAHI / BD</span></div>
             </div>
-                        <div className="deck-anchor hero-deck" id="deck-hero" aria-hidden="true" />
+                        {personalInfo.openToWork && <a className="profile-stamp" href="#contact" aria-label="Open to work. Get in touch">OPEN TO<br /> WORK<span aria-hidden="true">↗</span></a>}
+            <div className="deck-anchor hero-deck" id="deck-hero" aria-hidden="true" />
           </div>
         </div>
         <p className="shell hero-footer"><span>INDEPENDENT DEVELOPER PORTFOLIO</span><span>SCROLL TO EXPLORE ↓</span></p>
