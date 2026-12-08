@@ -311,6 +311,9 @@ summary::-webkit-details-marker { display: none; }
 .topic-list input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
 .form-hint { font-size: .76rem; color: #d0d5c1; line-height: 1.4; }
 .draft-actions { flex-wrap: wrap; }
+.draft-ready { font: 700 .72rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--green); }
+.draft-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: .8rem; color: #d0d5c1; }
+.text-button { padding: 0; border: 0; background: none; color: var(--paper); font: 700 .72rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
 .contact-card h3 { font: 700 clamp(1.9rem,3.1vw,2.6rem)/.95 var(--display); color: var(--green); }
 .availability { display: flex; align-items: center; gap: 8px; margin: 15px 0; font-size: .86rem; }
 .contact-link { border-top: 1px solid #dbe9ae44; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 9px; padding: 11px 0; font-size: .86rem; overflow-wrap: anywhere; }

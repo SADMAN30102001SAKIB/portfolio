@@ -405,25 +405,54 @@ export function MotionStage({ groups }: { groups: Group[] }) {
 }
 
 export function ContactDesk({ contact, openToWork }: { contact: Contact; openToWork: boolean }) {
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState<{ subject: string; body: string } | null>(null)
   const [notice, setNotice] = useState('')
+  const [draftNotice, setDraftNotice] = useState('')
 
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const body = `${data.get('message')}\n\nFrom: ${data.get('name')}\nReply to: ${data.get('email')}${data.get('phone') ? `\nPhone: ${data.get('phone')}` : ''}`
-    setDraft(`mailto:${contact.email}?subject=${encodeURIComponent(`Portfolio enquiry: ${data.get('topic')}`)}&body=${encodeURIComponent(body)}`)
+    setDraft({ subject: `Portfolio enquiry: ${data.get('topic')}`, body })
+    setDraftNotice('')
+  }
+
+  // mailto only works when the visitor has a default mail app set up, so offer webmail and copy as well
+  const q = encodeURIComponent
+  const links = draft && {
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${q(contact.email)}&su=${q(draft.subject)}&body=${q(draft.body)}`,
+    outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${q(contact.email)}&subject=${q(draft.subject)}&body=${q(draft.body)}`,
+    app: `mailto:${contact.email}?subject=${q(draft.subject)}&body=${q(draft.body)}`,
+  }
+
+  async function copyDraft() {
+    if (!draft) return
+    try {
+      await navigator.clipboard.writeText(`To: ${contact.email}\nSubject: ${draft.subject}\n\n${draft.body}`)
+      setDraftNotice(`Copied. Paste it into an email to ${contact.email}.`)
+    } catch {
+      setDraftNotice('Copy is unavailable here. Use one of the other options.')
+    }
   }
 
   return <div className="contact-grid">
-    <form className="contact-form" onSubmit={prepare} onChange={() => { if (draft) setDraft('') }}>
+    <form className="contact-form" onSubmit={prepare} onChange={() => { if (draft) setDraft(null) }}>
       <div className="field-pair"><label>Your name <span>*</span><input name="name" autoComplete="name" placeholder="What should I call you?" maxLength={100} required /></label><label>Email <span>*</span><input name="email" type="email" autoComplete="email" placeholder="Where can I reply?" maxLength={254} required /></label></div>
       <label>Phone <small>(optional)</small><input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
       <fieldset><legend>What’s this about?</legend><div className="topic-list">{['Job opportunity', 'Freelance project', 'Collaboration', 'Something else'].map((topic, i) => <label key={topic}><input type="radio" name="topic" value={topic} defaultChecked={i === 0} /><span>{topic}</span></label>)}</div></fieldset>
       <label>Message <span>*</span><textarea name="message" rows={5} placeholder="A little about what you have in mind…" maxLength={1400} required /></label>
-      <p className="form-hint">This prepares a draft for your email app. Nothing is sent from this site.</p>
-      {draft ? <div className="draft-actions"><a className="button button-green" href={draft}>Open email draft <ArrowUpRight size={16} /></a><button className="button button-outline" type="button" onClick={() => setDraft('')}>Edit draft</button></div> : <button className="button button-green" type="submit">Prepare email <ArrowUpRight size={16} /></button>}
-      <p role="status" className="sr-only">{draft ? 'Draft ready. Choose Open email draft to continue.' : ''}</p>
+      <p className="form-hint">This prepares an email draft for you to send. Nothing is sent from this site.</p>
+      {draft && links ? <>
+        <p className="draft-ready">Draft ready. Send it from:</p>
+        <div className="draft-actions">
+          <a className="button button-green" href={links.gmail} target="_blank" rel="noopener noreferrer">Gmail <ArrowUpRight size={16} /></a>
+          <a className="button button-outline" href={links.outlook} target="_blank" rel="noopener noreferrer">Outlook <ArrowUpRight size={16} /></a>
+          <a className="button button-outline" href={links.app}>Email app <ArrowUpRight size={16} /></a>
+          <button className="button button-outline" type="button" onClick={copyDraft}>Copy message <Copy size={16} /></button>
+        </div>
+        <p className="draft-meta"><button type="button" className="text-button" onClick={() => setDraft(null)}>Edit draft</button>{draftNotice && <span role="status">{draftNotice}</span>}</p>
+      </> : <button className="button button-green" type="submit">Prepare email <ArrowUpRight size={16} /></button>}
+      <p role="status" className="sr-only">{draft ? 'Draft ready. Choose Gmail, Outlook, your email app, or copy the message.' : ''}</p>
     </form>
     <aside className="contact-card"><h3>Reach me directly.</h3>
       {openToWork && <p className="availability"><span className="signal" />Open to opportunities</p>}
