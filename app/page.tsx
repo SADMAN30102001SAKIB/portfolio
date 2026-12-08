@@ -42,7 +42,7 @@ export default function HomePage() {
             <p className="eyebrow"><span className="signal" /> SOFTWARE DEVELOPER <span className="hero-index">/ 001</span></p>
             <h1 className="hero-title" aria-label={personalInfo.name}><span aria-hidden="true">{'SADMAN'.split('').map((c, i) => <span key={i} style={{ animationDelay: `${i * 45 + 340}ms` }}>{c}</span>)}</span></h1>
             <p className="hero-name">SADMAN SAKIB<span aria-hidden="true">_</span></p>
-            <p className="hero-intro">I build software you can actually use—from web and mobile apps to the systems behind them.</p>
+            <p className="hero-intro">I build software you can actually use, from web and mobile apps to the systems behind them.</p>
             <div className="actions">
               <a className="button button-ink" href="#work">Explore my work <ArrowDown size={16} /></a>
               <a className="button button-paper" href="#contact">Get in touch <ArrowUpRight size={16} /></a>
@@ -60,8 +60,7 @@ export default function HomePage() {
               </div>
               <div className="profile-status"><span>● ONLINE</span><span>RAJSHAHI / BD</span></div>
             </div>
-            <div className="profile-stamp" aria-hidden="true">MADE TO<br /> BE USED.<span>↗</span></div>
-            <div className="deck-anchor hero-deck" id="deck-hero" aria-hidden="true" />
+                        <div className="deck-anchor hero-deck" id="deck-hero" aria-hidden="true" />
           </div>
         </div>
         <p className="shell hero-footer"><span>INDEPENDENT DEVELOPER PORTFOLIO</span><span>SCROLL TO EXPLORE ↓</span></p>
@@ -114,7 +113,7 @@ export default function HomePage() {
           <h2 className="display reveal">Where it started.</h2>
           <div className="education-grid">
             <div className="record-panel"><h3><GraduationCap size={23} /> Education</h3>{education.map(entry => <article className="record" key={entry.id}>
-              <p className="eyebrow">{entry.startDate.slice(0, 4)} — {entry.current ? 'PRESENT' : entry.endDate}</p>
+              <p className="eyebrow">{entry.startDate.slice(0, 4)} → {entry.current ? 'PRESENT' : entry.endDate}</p>
               <h4>{entry.degree}</h4><p>{entry.institution}</p>
               {!!entry.relevant_courses?.length && <details><summary>Relevant coursework</summary><ul>{entry.relevant_courses.map(course => <li key={course}>{course}</li>)}</ul></details>}
             </article>)}</div>

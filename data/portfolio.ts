@@ -132,7 +132,7 @@ export const projects: Project[] = [
     id: "ruet-result-system",
     title: "RUET Undergraduate Result Management System",
     description: "Full-scale academic engine featuring official PDF transcript generation and a premium, secure student dashboard.",
-    fullDescription: "A comprehensive reconstruction of RUET’s legacy result system into a high-performance web platform. Built from the ground up to handle the entire academic lifecycle—from student enrollment and course registration to automated SGPA/CGPA calculation. Features an official-grade PDF engine for institutional transcripts and a security-first data policy that sanitizes raw marks on the server.",
+    fullDescription: "A comprehensive reconstruction of RUET’s legacy result system into a high-performance web platform. Built from the ground up to handle the entire academic lifecycle, from student enrollment and course registration to automated SGPA/CGPA calculation. Features an official-grade PDF engine for institutional transcripts and a security-first data policy that sanitizes raw marks on the server.",
     technologies: ["Next.js 15", "TypeScript", "PostgreSQL", "CSS Modules", "Vercel", "Session Auth", "RBAC"],
     category: "Web Development",
     featured: false,
