@@ -1,52 +1,32 @@
-# Sadman Sakib - Portfolio
+# Sadman Sakib — Portfolio
 
-A modern, high-performance portfolio website built with ISR (Incremental Static Regeneration) for optimal speed and SEO.
+A statically exported Next.js portfolio. The homepage uses original project illustrations, a scroll-driven build deck, and a desktop project rail. On narrow screens or with reduced motion, the projects are displayed as a normal list. Visitors can also pause motion from the shortcuts panel.
 
-## ✨ Features
+## Run locally
 
-- **ISR + SSG** - Static generation with automatic revalidation
-- **Real-time GitHub Stats** - Server-fetched, cached hourly
-- **Dynamic Typewriter Effect** - Cycles through professional roles
-- **Project Filtering** - Filter by category with smooth animations  
-- **Experience Timeline** - Professional work history with achievements
-- **Education Section** - Collapsible course details
-- **Certifications** - Image modal for certificate viewing
-- **Copy-to-Clipboard** - Email copied with toast notification
-- **Responsive Design** - Mobile-first, works on all devices
-- **Modern UI** - Glassmorphism design with Framer Motion animations
+~~~sh
+pnpm install --frozen-lockfile
+pnpm dev
+~~~
 
-## 🛠️ Tech Stack
+Open the local URL shown by Next.js.
 
-- Next.js 15 + TypeScript + ISR
-- Tailwind CSS + Framer Motion
-- Server Components + Client Hydration
-- Vercel Edge CDN deployment
+~~~sh
+pnpm exec tsc --noEmit
+pnpm build
+~~~
 
-## 🏍️ Quick Start
+The production build writes the static site to `out/`. To serve that build locally with Python:
 
-```bash
-git clone https://github.com/SADMAN30102001SAKIB/portfolio.git
-cd portfolio
-pnpm install
-pnpm run dev
-```
+~~~sh
+python -m http.server 3178 --bind 127.0.0.1 --directory out
+~~~
 
-Open [localhost:3000](http://localhost:3000) to view the portfolio.
+## Update the site
 
-## 📝 Customization
+- `data/portfolio.ts` contains the profile, every project, skills, experience, education, and certificates.
+- `app/page.tsx` defines the section order, selected projects, and keypad skill groups.
+- `app/portfolio.css` defines the layout, palette, typography, and responsive styling.
+- The enquiry form prepares a draft in the visitor’s email client. It does not send mail or store submissions.
 
-All content is in `data/portfolio.ts`:
-- Update `personalInfo` for your details
-- Add projects to the `projects` array  
-- Add experience to the `experiences` array
-- Modify `skills` to match your expertise
-
-##  Contact
-
-- **Email**: sadman30102001sakib@gmail.com
-- **GitHub**: [SADMAN30102001SAKIB](https://github.com/SADMAN30102001SAKIB)
-- **LinkedIn**: [Sadman Sakib](https://www.linkedin.com/in/sadmansakib30102001)
-
----
-
-Built with ❤️ using Next.js & ISR
+The profile image is sourced from Sadman’s public GitHub profile. Pixelify Sans is self-hosted; its SIL Open Font License is included in `public/pixelify-sans-OFL.txt`.

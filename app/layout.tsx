@@ -1,14 +1,9 @@
 import type { Metadata } from 'next'
-import favicon from './favicon.ico';
-import { Inter } from 'next/font/google'
-import './globals.css'
-import { EmailCopyProvider } from '@/components/EmailCopyProvider'
-
-const inter = Inter({ subsets: ['latin'] })
+import './portfolio.css'
 
 export const metadata: Metadata = {
-  title: 'Sadman Sakib - Software Developer',
-  description: 'Software Developer specializing in TypeScript, Next.js, React Native, Node.js, and modern web technologies. Building scalable applications with clean code and seamless user experience.',
+  title: 'Sadman Sakib | Software Developer',
+  description: 'Explore Sadman Sakib’s software projects, from web and mobile apps to developer tools, systems, and infrastructure.',
   keywords: ['Sadman Sakib', 'Full Stack Developer', 'TypeScript', 'Next.js', 'React Native', 'Node.js', 'PostgreSQL', 'Software Engineer'],
   authors: [{ name: 'Sadman Sakib' }],
   creator: 'Sadman Sakib',
@@ -25,9 +20,6 @@ export const metadata: Metadata = {
     title: 'Sadman Sakib - Software Developer',
     description: 'Software Developer specializing in modern web technologies and scalable applications.',
   },
-  icons: {
-    icon: favicon.src,
-  },
 }
 
 export default function RootLayout({
@@ -36,14 +28,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning={true}>
-      <body className={`${inter.className} antialiased`} suppressHydrationWarning={true}>
-        <EmailCopyProvider>
-          <div className="min-h-screen bg-background text-foreground">
-            {children}
-          </div>
-        </EmailCopyProvider>
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   )
 }
