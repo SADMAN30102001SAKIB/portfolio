@@ -134,7 +134,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .profile-status span:first-child { color: #3c5312; }
 .profile-image { aspect-ratio: 1.02; position: relative; z-index: 2; isolation: isolate; background: linear-gradient(180deg, #16181400 40%, #1618144d), url('/sadman-room.webp') center/cover, #5a4a3c; }
 .profile-image::after { position: absolute; z-index: 1; inset: 0; pointer-events: none; content: ''; background: repeating-linear-gradient(0deg, transparent 0 3px, #10140b45 3px 4px); opacity: .25; mix-blend-mode: multiply; }
-.profile-image img, .profile-pixels { position: absolute; z-index: 2; right: -6%; bottom: 0; width: 128%; height: auto; aspect-ratio: 916 / 775; filter: saturate(.96) contrast(1.04) drop-shadow(5px 5px 0 #161814); }
+.profile-image img, .profile-pixels { position: absolute; z-index: 2; right: -6%; bottom: 0; width: 128%; height: auto; aspect-ratio: 921 / 783; filter: saturate(.96) contrast(1.04) drop-shadow(5px 5px 0 #161814); }
 .profile-tag { position: absolute; z-index: 3; top: 11px; left: 11px; background: var(--ink); color: var(--green); padding: 6px; font: 700 .63rem/1.15 var(--mono); }
 .profile-cross { position: absolute; z-index: 3; bottom: 5px; right: 10px; color: white; font: 700 2rem/1 var(--mono); }
 .profile-pixels { z-index: 2; opacity: 0; filter: none; image-rendering: pixelated; pointer-events: none; }
