@@ -54,7 +54,7 @@ export default function HomePage() {
               <div className="profile-bar"><span className="window-dots">■ □ ■</span><b>PROFILE.SS</b><span>01 / 01</span></div>
               <div className="profile-image">
                 <span className="profile-tag">FIG. 01<br />THE DEVELOPER</span>
-                <Image src="/sadman-profile.webp" width={420} height={420} fetchPriority="high" loading="eager" alt="Sadman Sakib" />
+                <Image className="profile-cutout" src="/sadman-cutout.webp" width={708} height={588} fetchPriority="high" loading="eager" alt="Sadman Sakib" />
                 <span className="profile-cross" aria-hidden="true">+</span>
                 <PortraitPixels />
               </div>
@@ -71,7 +71,7 @@ export default function HomePage() {
         <div className="shell">
           <Marker number="01">A little about me</Marker>
           <div className="about-grid">
-            <h2 className="display reveal">From the interface<br className="desktop-break" /> to the infrastructure.</h2>
+            <h2 className="display display-sans reveal">From the interface to the infrastructure.</h2>
             <p className="reveal">I work across the stack, from React Native screens to databases and deployment. I like projects that make me think about the whole system, not just the part a user sees.</p>
           </div>
           <div className="stats">

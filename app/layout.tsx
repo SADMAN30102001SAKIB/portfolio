@@ -1,5 +1,10 @@
 import type { Metadata } from 'next'
+import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google'
 import './portfolio.css'
+
+const body = Geist({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+const grotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-grotesk', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Sadman Sakib | Software Developer',
@@ -28,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${body.variable} ${mono.variable} ${grotesk.variable}`}>
       <body>{children}</body>
     </html>
   )

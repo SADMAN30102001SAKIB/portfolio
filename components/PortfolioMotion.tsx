@@ -3,6 +3,7 @@
 import { ArrowUpRight, Command, Copy, Github, Linkedin, Mail, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import type { Contact } from '@/types'
+import { keyIcons } from '@/data/keyIcons'
 
 const links = [['about', 'About'], ['skills', 'Skills'], ['work', 'Work'], ['experience', 'Experience'], ['contact', 'Contact']]
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
@@ -221,7 +222,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
         element, side, row,
         seed: i * 2.39996,
         delay: (row * .55 + Math.abs(column - 2.5) * .9) * .028,
-        edge: .235 + pattern * .21,
+        edge: .3 + pattern * .19,
         lane: (row - 2.5) * .116 + (pattern - .5) * .16,
         lift: .65 + pattern * .6,
         turn: side * (36 + pattern * 61),
@@ -300,6 +301,9 @@ export function MotionStage({ groups }: { groups: Group[] }) {
       deck.style.setProperty('--roll', `${roll + recoil * 9}deg`)
       deck.style.setProperty('--base', String(1 - smooth(clamp((scatter - .035) / .45))))
       deck.style.setProperty('--plate-drop', `${scatter * -65}px`)
+      const soften = smooth(clamp((scatter - .12) / .55))
+      deck.style.setProperty('--soft', `${(soften * 3.6).toFixed(2)}px`)
+      deck.style.setProperty('--ghost', (1 - soften * .5).toFixed(3))
       deck.style.setProperty('--stage', width > 0 ? '1' : '0')
 
       if (scatter > 0 || !lastCapsAtRest) {
@@ -317,7 +321,7 @@ export function MotionStage({ groups }: { groups: Group[] }) {
           const depth = (86 * arc + 22 * travel * Math.cos(float * .85)) * lift
           const flip = turn * (.65 * travel + .95 * arc)
           const twist = side * 58 * arc + 32 * travel * Math.sin(float)
-          element.style.setProperty('--flight', `translate3d(${dx}px,${dy}px,${depth}px) rotateX(${flip}deg) rotateY(${twist}deg) rotateZ(${(side * 44 + 30 * Math.cos(seed)) * travel}deg) scale(${1 - .67 * travel})`)
+          element.style.setProperty('--flight', `translate3d(${dx}px,${dy}px,${depth}px) rotateX(${flip}deg) rotateY(${twist}deg) rotateZ(${(side * 44 + 30 * Math.cos(seed)) * travel}deg) scale(${1 - .42 * travel})`)
         }
       }
       lastCapsAtRest = scatter === 0
@@ -375,12 +379,12 @@ export function MotionStage({ groups }: { groups: Group[] }) {
           style={{ '--key-color': group.color } as CSSProperties}>
           <span className="key-socket" aria-hidden="true" />
           <button className="deck-key"
-          type="button" aria-label={`${label}: ${group.label}`} aria-pressed={selected === index}
+          type="button" aria-label={`${keyIcons[label]?.title ?? label}: ${group.label}`} aria-pressed={selected === index}
           onPointerEnter={() => setHovered(index)} onFocus={() => setHovered(index)} onBlur={() => setHovered(null)} onClick={() => setSelected(selected === index ? null : index)}
           >
             <span className="key-back" aria-hidden="true" />
             <span className="key-walls" aria-hidden="true"><i /><i /><i /><i /></span>
-            <span className="key-face"><b>{label}</b></span>
+            <span className="key-face">{keyIcons[label] ? <svg className="key-logo" viewBox="0 0 24 24" aria-hidden="true"><path d={keyIcons[label].path} /></svg> : <b>{label}</b>}</span>
           </button>
         </div>
       )}

@@ -25,29 +25,32 @@ export default function PortraitPixels() {
       const quiet = reduced.matches || document.documentElement.dataset.motion === 'off'
       if (quiet || !source.naturalWidth) {
         canvas.style.opacity = '0'
+        source.style.opacity = ''
         return
       }
       const bounds = panel.getBoundingClientRect()
       if (bounds.bottom < 0 || bounds.top > innerHeight) {
         canvas.style.opacity = '0'
+        source.style.opacity = ''
         return
       }
       const opening = intro ? Math.max(0, Math.min(1, (time - start) / 850)) : 1
       const leaving = compact.matches ? 0 : Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / (hero.offsetHeight * .72)))
       const pixel = Math.round(Math.max(1 + 24 * (1 - opening) ** 2, 1 + 19 * leaving ** 2))
-      canvas.style.opacity = pixel > 1 ? String(Math.min(1, (pixel - 1) / 2)) : '0'
+      const cover = pixel > 1 ? Math.min(1, (pixel - 1) / 2) : 0
+      canvas.style.opacity = String(cover)
+      source.style.opacity = String(1 - cover)
       if (pixel > 1) {
-        const width = Math.max(1, Math.round(panel.clientWidth / pixel))
-        const height = Math.max(1, Math.round(panel.clientHeight / pixel))
+        // the canvas sits exactly over the cut-out, so draw the whole image at a lower resolution
+        const width = Math.max(1, Math.round(source.clientWidth / pixel))
+        const height = Math.max(1, Math.round(source.clientHeight / pixel))
         const key = `${width}:${height}`
         if (key !== previous) {
           previous = key
           canvas.width = width
           canvas.height = height
-          const ratio = panel.clientWidth / Math.max(1, panel.clientHeight)
-          const cropWidth = Math.min(source.naturalWidth, source.naturalHeight * ratio)
-          const cropHeight = Math.min(source.naturalHeight, source.naturalWidth / ratio)
-          ctx.drawImage(source, (source.naturalWidth - cropWidth) / 2, (source.naturalHeight - cropHeight) / 2, cropWidth, cropHeight, 0, 0, width, height)
+          ctx.clearRect(0, 0, width, height)
+          ctx.drawImage(source, 0, 0, width, height)
         }
       }
       if (opening < 1) frame = requestAnimationFrame(paint)
@@ -62,6 +65,7 @@ export default function PortraitPixels() {
     reduced.addEventListener('change', queue)
     queue()
     return () => {
+      source.style.opacity = ''
       cancelAnimationFrame(frame)
       resize.disconnect()
       source.removeEventListener('load', queue)
